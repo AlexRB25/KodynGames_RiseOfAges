@@ -37,6 +37,13 @@ var _attack_note_t := -100.0
 ## Batallas contra el jugador local, para el minimapa: [{p: centro, r: radio en casillas,
 ## last: último golpe (tiempo de partida)}]. Solo dibujo; no toca la simulación.
 var attack_pings: Array = []
+## Restos que se quedan en el mapa (solo dibujo, no tocan la simulación):
+## cuerpos de unidades caídas y ruinas de edificios destruidos.
+var corpses: Array = []
+var ruins: Array = []
+const MAX_CORPSES := 400    # tope por rendimiento: arriba de esto se borran los más viejos
+var _ruin_t := 0.0
+static var _ash_mat: StandardMaterial3D
 const PING_TIME := 6.0      # segundos que sigue el círculo después del último golpe
 const PING_JOIN := 10.0     # golpes a menos de esto se juntan en la misma batalla
 var _world: Node3D
@@ -372,6 +379,24 @@ func _dev_args() -> void:
 				var eu := spawn_unit("guerrero", foe, ac.center() + Vector2(4 + i * 0.6, 3))
 				eu.cmd_attack(ac)
 			run_seconds(4.0)
+		elif a == "--restos":
+			# Desarrollo: ver cuerpos y ruinas (aldeanos, guerrero, casa) junto a tu centro.
+			var rc := main_center(local_id)
+			var foe2 := 1 if local_id == 0 else 0
+			var hs := spawn_building("casa", local_id, map.nearest_free(MapData.to_tile(rc.center() + Vector2(-6, 4))), true)
+			var g1 := spawn_unit("guerrero", foe2, rc.center() + Vector2(3, 4))
+			var g2 := spawn_unit("guerrero", local_id, rc.center() + Vector2(4, 4.5))
+			run_seconds(0.5)
+			for u in units.duplicate():
+				if u.owner_id == local_id and u.is_villager() and u.pos.distance_to(rc.center()) < 8.0:
+					u.take_damage(9999.0, g1)
+					break
+			g1.take_damage(9999.0, g2)
+			hs.take_damage(99999.0, g1)
+			run_seconds(0.5)
+			camera.focus(rc.center() + Vector2(1, 4))
+			camera.dist = 14.0
+			camera.target_dist = 14.0
 		elif a == "--reliquia":
 			# Desarrollo: una reliquia junto a tu centro.
 			var rl := Relic.new()
@@ -547,14 +572,84 @@ func destroy_building(b: Building, by_attack: bool) -> void:
 				notify(b.owner_id, Lang.t("Destruyeron tu centro. El otro centro es ahora el principal."), nc.pos)
 			else:
 				notify(b.owner_id, Lang.t("¡Destruyeron tu último centro!"), b.pos)
-	var tw := b.create_tween()
-	tw.tween_property(b, "position:y", -3.0, 1.5)
-	tw.tween_callback(b.queue_free)
+	if headless:
+		b.queue_free()
+	else:
+		_make_ruin(b)
 	_vic_t = 0.0
+
+
+## Oscurece un modelo para que se vea destruido / muerto (gris oscuro encima).
+static func ash(n: Node) -> void:
+	if _ash_mat == null:
+		_ash_mat = StandardMaterial3D.new()
+		_ash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_ash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ash_mat.albedo_color = Color(0.1, 0.09, 0.08, 0.5)
+	if n is GeometryInstance3D and not (n is Label3D) and not (n is Sprite3D):
+		(n as GeometryInstance3D).material_overlay = _ash_mat
+	for c in n.get_children():
+		ash(c)
+
+
+## El edificio se queda como ruina: se derrumba a un tercio, oscuro y con escombros.
+## Desaparece solo si construyen encima.
+func _make_ruin(b: Building) -> void:
+	for c in b.get_children():
+		if c != b.visual:
+			c.visible = false
+	var s: float = b.def["size"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = b.id * 7919
+	var tw := b.create_tween()
+	tw.tween_property(b.visual, "scale:y", 0.3 if s > 1.0 else 0.45, 1.2).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(b.visual, "rotation:z", rng.randf_range(-0.06, 0.06), 1.2)
+	tw.tween_callback(func() -> void:
+		var rubble := Node3D.new()
+		b.add_child(rubble)
+		var n := 4 + int(s * 3.0)
+		for i in n:
+			var sz := rng.randf_range(0.15, 0.35) * maxf(1.0, s * 0.5)
+			var p := Vector3(rng.randf_range(-s, s) * 0.55, sz * 0.4, rng.randf_range(-s, s) * 0.55)
+			Mat.box(rubble, Vector3(sz, sz * 0.7, sz * 1.2), p, Color(0.45, 0.42, 0.38).darkened(rng.randf() * 0.3),
+				Vector3(rng.randf() * 0.6, rng.randf() * TAU, rng.randf() * 0.6))
+		ash(b.visual)
+		ash(rubble))
+	ruins.append(b)
+
+
+## Cuerpos y ruinas: siguen en el mapa; una ruina se quita si construyen encima.
+func _tick_remains(delta: float) -> void:
+	var drop := corpses.size() - MAX_CORPSES
+	for i in maxi(drop, 0):
+		var c = corpses.pop_front()
+		if is_instance_valid(c):
+			c.queue_free()
+	_ruin_t -= delta
+	if _ruin_t > 0.0:
+		return
+	_ruin_t = 0.5
+	var keep: Array = []
+	for b in ruins:
+		if not is_instance_valid(b):
+			continue
+		var taken := false
+		for y in b.rect.size.y:
+			for x in b.rect.size.x:
+				var e = map.ent[map.idx(b.rect.position + Vector2i(x, y))]
+				if e != null and e != b:
+					taken = true
+		if taken:
+			b.queue_free()
+		else:
+			keep.append(b)
+	ruins = keep
 
 
 func on_unit_died(u: Unit) -> void:
 	units.erase(u)
+	if not headless:
+		corpses.append(u)
 	players[u.owner_id].stats["muertes"] += 1
 	recount_pop(u.owner_id)
 	if controller:
@@ -622,6 +717,10 @@ func _process(delta: float) -> void:
 		u.render(alpha, delta)
 	for a in animals:
 		a.render(alpha, delta)
+	for c in corpses:
+		if is_instance_valid(c):
+			c.render(alpha, delta)
+	_tick_remains(delta)
 	for r in relics:
 		r.render(delta)
 	for b in buildings:
@@ -734,6 +833,9 @@ func _update_fog() -> void:
 			b.visible = b.seen_once
 	for r in resources:
 		r.visible = fog.is_explored_rect(r.rect)
+	for c in corpses:
+		if is_instance_valid(c) and c.garrison_in == null:
+			c.visible = team_of(c.owner_id) == lt or fog.is_explored_rect(Rect2i(MapData.to_tile(c.pos), Vector2i.ONE))
 	for rl in relics:
 		if rl.on_ground():
 			rl.visible = fog.is_visible(rl.pos) or fog.is_explored_rect(Rect2i(MapData.to_tile(rl.pos), Vector2i.ONE))

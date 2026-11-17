@@ -50,6 +50,7 @@ var working := false
 var _anim := 0.0
 var _swing := 0.0
 var _death_t := 0.0
+var _ashed := false
 var _face := 0.0
 
 
@@ -998,13 +999,27 @@ func render(alpha: float, dt: float) -> void:
 	if garrison_in:
 		return
 	if dead:
-		_death_t += dt
+		# Se queda en el mapa: la gente cae al piso (como los animales cazados), los
+		# barcos se voltean y se hunden a medias, las máquinas quedan volcadas.
 		if _death_t < 1.0:
-			body.rotation.x = PI * 0.5 * ease(minf(_death_t * 2.0, 1.0), 0.4)
-		elif _death_t > 5.0:
-			body.position.y = -(_death_t - 5.0) * 0.3
-			if _death_t > 7.0:
-				queue_free()
+			_death_t = minf(1.0, _death_t + dt * 2.0)
+			var k := ease(_death_t, 0.4)
+			if is_naval():
+				body.rotation.z = 1.25 * k
+				body.position.y = -0.22 * k
+			elif is_siege():
+				body.rotation.z = 0.9 * k
+				body.position.y = -0.05 * k
+			else:
+				body.rotation.x = PI * 0.5 * k
+				body.position.y = -0.08 * k
+		elif not _ashed:
+			_ashed = true
+			if idle_label:
+				idle_label.visible = false
+			if carry_box:
+				carry_box.visible = false
+			Game.ash(visual)
 		return
 	var p := prev_pos.lerp(pos, alpha)
 	position = Vector3(p.x, MapData.ground_y(p), p.y)
