@@ -111,7 +111,13 @@ func _on_screen(p: Vector2, h: float) -> bool:
 ## Entidad bajo el cursor.
 func pick(sp: Vector2) -> Entity:
 	var best: Entity = null
-	var bd := 34.0 if Hud.is_touch() else 20.0
+	# Con el dedo, la zona que cuenta como "tocar" una unidad es más grande (un dedo
+	# tapa ~50 px); el más cercano gana si hay varios. Con unidades ya elegidas el toque
+	# suele ser una orden (a un árbol, una mina): ahí la zona es menor para no "robarle"
+	# el toque al recurso seleccionando a otro aldeano de al lado.
+	var bd := 20.0
+	if Hud.is_touch():
+		bd = 52.0 if own_units_selected().is_empty() and own_animals_selected().is_empty() else 34.0
 	for u in game.units:
 		if u.dead or not u.visible:
 			continue

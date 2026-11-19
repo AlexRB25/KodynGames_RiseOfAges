@@ -14,6 +14,8 @@ var time_label: Label
 var wonder_label: Label
 var idle_btn: BaseButton
 const IdleButton := preload("res://scripts/ui/idle_button.gd")
+const ZoomBar := preload("res://scripts/ui/zoom_bar.gd")
+var zoom_bar: Control
 var notes: VBoxContainer
 var info_title: Label
 var info_body: RichTextLabel
@@ -284,6 +286,18 @@ func _build_nav(root: Control) -> void:
 		box.add_child(minimap)
 		minimap.setup(game)
 		return
+	# Celular: barra de zoom a la derecha (+, −, perilla), más fácil que pellizcar.
+	zoom_bar = ZoomBar.new()
+	zoom_bar.anchor_left = 1.0
+	zoom_bar.anchor_right = 1.0
+	zoom_bar.anchor_top = 0.0
+	zoom_bar.anchor_bottom = 1.0
+	zoom_bar.offset_left = -70.0
+	zoom_bar.offset_right = -10.0
+	zoom_bar.offset_top = 64.0
+	zoom_bar.offset_bottom = -232.0
+	root.add_child(zoom_bar)
+	zoom_bar.setup(game)
 	# Celular: palanca sola a la izquierda.
 	var jb := PanelContainer.new()
 	jb.anchor_top = 1.0
