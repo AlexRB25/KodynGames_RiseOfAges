@@ -4,3 +4,4 @@ server/node_modules/
 arte_referencias/*.import
 server/**/*.import
 build/
+android/
