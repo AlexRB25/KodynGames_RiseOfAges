@@ -185,6 +185,19 @@ func login(login_email: String, password: String) -> String:
 	return await refresh_profile()
 
 
+## Borra la cuenta Kodyn (y en cascada todo lo de Rise of Ages y Zombie War).
+## Lo pide Google Play: se puede hacer desde el juego. Devuelve "" si salió bien.
+func delete_account() -> String:
+	if not accounts_ready() or not signed_in():
+		return "No hay una cuenta en línea abierta"
+	var res := await rpc_call("kodyn_delete_account", {})
+	if res["code"] < 200 or res["code"] >= 300:
+		return error_text(res)
+	logout()
+	player_name = ""
+	return ""
+
+
 func logout() -> void:
 	access_token = ""
 	refresh_token = ""

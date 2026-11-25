@@ -785,5 +785,10 @@
  "Cofre de monedas": "Chest of coins",
  "Tesoro de monedas": "Treasure of coins",
  "¿Cambiar %d gemas por %s monedas?": "Exchange %d gems for %s coins?",
- "Cambiar": "Exchange"
+ "Cambiar": "Exchange",
+ "No hay una cuenta en línea abierta": "You are not signed in to an online account",
+ "Borrar mi cuenta": "Delete my account",
+ "¿Seguro? Toca otra vez para borrar todo": "Sure? Tap again to delete everything",
+ "Se borra tu cuenta de Kodyn Games en todos los juegos (puntos, nivel, gemas y compras). No se puede deshacer.": "Your Kodyn Games account is deleted in every game (points, level, gems and purchases). This can't be undone.",
+ "Tu cuenta se borró.": "Your account was deleted."
 }

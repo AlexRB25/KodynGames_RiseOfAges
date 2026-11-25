@@ -643,6 +643,7 @@ func _refresh_account() -> void:
 			_refresh_account())
 		hb.add_child(out)
 		acct_box.add_child(hb)
+		_add_delete_button()
 		return
 	var t := Label.new()
 	t.text = Lang.t("Juegas como invitado. Guarda tu progreso con correo, o entra con tu cuenta de Kodyn Games (la misma de Zombie War):")
@@ -676,6 +677,29 @@ func _refresh_account() -> void:
 		rk_name.text = Account.player_name
 		_refresh_account())
 	hb2.add_child(enter)
+	if Account.signed_in():
+		_add_delete_button()
+
+
+## "Borrar mi cuenta": hay que tocarlo dos veces. Borra la cuenta Kodyn en todos los juegos.
+func _add_delete_button() -> void:
+	var del := Button.new()
+	del.text = Lang.t("Borrar mi cuenta")
+	del.add_theme_color_override("font_color", Color(1, 0.55, 0.45))
+	del.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var armed := [false]
+	del.pressed.connect(func() -> void:
+		if not armed[0]:
+			armed[0] = true
+			del.text = Lang.t("¿Seguro? Toca otra vez para borrar todo")
+			rk_status.text = Lang.t("Se borra tu cuenta de Kodyn Games en todos los juegos (puntos, nivel, gemas y compras). No se puede deshacer.")
+			return
+		del.disabled = true
+		var e: String = await Account.delete_account()
+		rk_status.text = Lang.t(e) if e != "" else Lang.t("Tu cuenta se borró.")
+		rk_name.text = Account.player_name
+		_refresh_account())
+	acct_box.add_child(del)
 
 
 func _refresh_lobby() -> void:

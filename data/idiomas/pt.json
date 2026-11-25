@@ -785,5 +785,10 @@
  "Cofre de monedas": "Baú de moedas",
  "Tesoro de monedas": "Tesouro de moedas",
  "¿Cambiar %d gemas por %s monedas?": "Trocar %d gemas por %s moedas?",
- "Cambiar": "Trocar"
+ "Cambiar": "Trocar",
+ "No hay una cuenta en línea abierta": "Não há uma conta online aberta",
+ "Borrar mi cuenta": "Apagar minha conta",
+ "¿Seguro? Toca otra vez para borrar todo": "Tem certeza? Toque de novo para apagar tudo",
+ "Se borra tu cuenta de Kodyn Games en todos los juegos (puntos, nivel, gemas y compras). No se puede deshacer.": "Sua conta Kodyn Games é apagada em todos os jogos (pontos, nível, gemas e compras). Não dá para desfazer.",
+ "Tu cuenta se borró.": "Sua conta foi apagada."
 }
