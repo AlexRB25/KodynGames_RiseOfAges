@@ -189,10 +189,54 @@ func refresh() -> String:
 		changed.emit()
 		return last_error
 	_take(res["data"])
+	_refresh_ads()
 	if _pending_payment:
 		_pending_payment = false
 		message.emit(Lang.t("¡Gracias por tu compra! Llega a tu cuenta en unos segundos."))
 		_wait_purchase(10, 4.0)
+	return ""
+
+
+## Anuncios con premio (supabase/anuncios.sql): cuántos le quedan hoy y cuánto dan.
+## Si el SQL aún no se corrió, no hay video con premio.
+var ad_info: Dictionary = {}
+
+
+func _refresh_ads() -> void:
+	var res: Dictionary = await Account.rpc_call("roa_ad_info", {})
+	if res["code"] == 200 and res["data"] is Dictionary:
+		ad_info = res["data"]
+		changed.emit()
+
+
+## Videos con premio que aún puede ver hoy (0 si no se sabe).
+func ads_left() -> int:
+	if demo:
+		return 5
+	if ad_info.is_empty():
+		return 0
+	return maxi(0, int(ad_info.get("ad_daily", 0)) - int(ad_info.get("ads_today", 0)))
+
+
+func ad_coins() -> int:
+	return 20 if demo else int(ad_info.get("ad_coins", 0))
+
+
+## Lo llama Ads al terminar un video con premio. "" = monedas entregadas.
+func ad_reward() -> String:
+	if demo:
+		status["coins"] = coins() + ad_coins()
+		changed.emit()
+		return ""
+	if not Account.signed_in():
+		return Lang.t("Entra en línea para ganar monedas")
+	var res: Dictionary = await Account.rpc_call("roa_ad_reward", {})
+	if res["code"] != 200 or not res["data"] is Dictionary:
+		return Lang.t(Account.error_text(res))
+	var d: Dictionary = res["data"]
+	ad_info = d.get("ads", {})
+	d.erase("ads")
+	_take(d)
 	return ""
 
 

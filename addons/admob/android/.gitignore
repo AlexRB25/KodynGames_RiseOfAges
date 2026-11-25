@@ -1,0 +1,2 @@
+# Las librerías de Android (~0.5 MB) sí van en git para poder compilar el AAB en otra PC.
+*.zip

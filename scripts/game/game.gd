@@ -68,6 +68,8 @@ func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	Sfx.game = self
 	Sfx.music("partida")
+	if not headless and not Setup.tutorial:
+		Ads.match_started()
 	start_match()
 
 

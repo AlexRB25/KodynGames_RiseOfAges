@@ -30,6 +30,9 @@ func setup(m: Node) -> void:
 	Economy.message.connect(func(t: String) -> void: Kit.ask(self, Lang.t("Tienda"), t))
 	_refresh_chip()
 	_show_civ()
+	# Sin Premium: anuncio de pantalla completa cada pocas partidas, al volver aquí.
+	Ads.reward_finished.connect(_on_ad_reward)
+	Ads.maybe_interstitial.call_deferred()
 	# La primera vez: directo al tutorial (dentro está "Omitir tutorial").
 	if not Account.tutorial_done() and not OS.has_feature("headless") and DisplayServer.get_name() != "headless":
 		menu.start_tutorial.call_deferred()
@@ -272,10 +275,28 @@ func _refresh_chip() -> void:
 		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		plus.pressed.connect(open_store.bind("gemas"))
 		wallet.add_child(plus)
+		# Video con premio: lo pide el jugador (sin Premium, con videos que le queden hoy).
+		if Ads.for_this_player() and Ads.rewarded_available() and Economy.ads_left() > 0:
+			var vid := Kit.button(Lang.t("VIDEO +%d") % Economy.ad_coins(), Vector2(0, 48), 20, Color(0.55, 0.35, 0.08))
+			vid.tooltip_text = Lang.t("Mira un video y gana %d monedas (te quedan %d hoy)") % [Economy.ad_coins(), Economy.ads_left()]
+			vid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			vid.pressed.connect(func() -> void:
+				vid.disabled = true
+				Ads.show_rewarded())
+			wallet.add_child(vid)
 	# Game Pass.
 	for c in pass_slot.get_children():
 		c.queue_free()
 	pass_slot.add_child(_pass_button())
+
+
+func _on_ad_reward(msg: String) -> void:
+	_refresh_chip()
+	if msg == "":
+		Sfx.play("listo")
+		Kit.ask(self, Lang.t("¡Gracias!"), Lang.t("Ganaste %d monedas.") % Economy.ad_coins())
+	else:
+		Kit.ask(self, Lang.t("Video"), msg)
 
 
 func _pass_button() -> Control:
@@ -542,6 +563,18 @@ func _config() -> void:
 	else:
 		acc.text = Lang.t("Tu cuenta es de invitado. En \"Jugar con rango\" puedes guardar tu progreso con correo o entrar con tu cuenta de Kodyn Games (la de Zombie War).")
 	vb.add_child(acc)
+	# Privacidad: la política (la pide Google Play) y, en Europa, cambiar el permiso de anuncios.
+	var prow := HBoxContainer.new()
+	prow.add_theme_constant_override("separation", 10)
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_child(prow)
+	var pol := Kit.button(Lang.t("Política de privacidad"), Vector2(0, 44), 18, Color(0.25, 0.22, 0.20))
+	pol.pressed.connect(func() -> void: OS.shell_open("https://conquista-srzq.onrender.com/privacidad/"))
+	prow.add_child(pol)
+	if Ads.privacy_options_required():
+		var ap := Kit.button(Lang.t("Privacidad de anuncios"), Vector2(0, 44), 18, Color(0.25, 0.22, 0.20))
+		ap.pressed.connect(Ads.show_privacy_options)
+		prow.add_child(ap)
 	var tut := art_button(Lang.t("Repetir tutorial"), Vector2(240, 52), 22, Color(0.16, 0.42, 0.22))
 	tut.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tut.pressed.connect(func() -> void: menu.start_tutorial())
