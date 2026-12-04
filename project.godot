@@ -8,11 +8,15 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-4677435818964998~9424122811"
+
 [application]
 
 config/name="Rise of Ages"
 config/description="Estrategia en tiempo real: civilizaciones mesoamericanas."
-config/version="1.0.26"
+config/version="1.0.27"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.106, 0.075, 0.047, 1)

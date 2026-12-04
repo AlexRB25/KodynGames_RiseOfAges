@@ -12,6 +12,13 @@ Las monedas las entrega Supabase (`roa_ad_reward`, en `supabase/anuncios.sql`): 
 diario y una espera de 20 s entre videos. Para cambiar el premio o el tope, edita
 `roa_ad_coins()` y `roa_ad_daily()`. Mientras no se corra ese SQL, el botón no aparece.
 
+## Estado (2026-12-04)
+
+- App de AdMob creada: App ID `ca-app-pub-4677435818964998~9424122811` (en `project.godot`, `[admob]`).
+- Intersticial: `ca-app-pub-4677435818964998/9148790642`. `test: false`.
+- Bonificado: `ca-app-pub-4677435818964998/1270300628`.
+- `server/public/app-ads.txt` publicado y sitio web de la ficha = la web de Render.
+
 ## Configuración (`data/online.json` → `ads`)
 
 ```json

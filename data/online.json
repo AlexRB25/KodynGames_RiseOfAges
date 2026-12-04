@@ -2,10 +2,10 @@
   "supabase_url": "https://sixkzitlfhfzosknwqnj.supabase.co",
   "supabase_anon_key": "sb_publishable_o6WGna2AIAjy5FtQ450lQw_qVTuj7E3",
   "ads": {
-    "test": true,
+    "test": false,
     "web_client": "",
-    "android_interstitial": "",
-    "android_rewarded": "",
+    "android_interstitial": "ca-app-pub-4677435818964998/9148790642",
+    "android_rewarded": "ca-app-pub-4677435818964998/1270300628",
     "ios_interstitial": "",
     "ios_rewarded": ""
   }
