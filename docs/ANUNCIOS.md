@@ -17,7 +17,7 @@ diario y una espera de 20 s entre videos. Para cambiar el premio o el tope, edit
 - App de AdMob creada: App ID `ca-app-pub-4677435818964998~9424122811` (en `project.godot`, `[admob]`).
 - Intersticial: `ca-app-pub-4677435818964998/9148790642`. `test: false`.
 - Bonificado: `ca-app-pub-4677435818964998/1270300628`.
-- `server/public/app-ads.txt` publicado y sitio web de la ficha = la web de Render.
+- Sitio web de la ficha de Play = `https://zombie-masters.onrender.com/` (sitio estático de Zombie War, con la misma línea de AdMob). La web de Render de Rise of Ages es plan gratis: dormida, Render le contesta `Disallow` a Google y AdMob no verifica.
 
 ## Configuración (`data/online.json` → `ads`)
 
